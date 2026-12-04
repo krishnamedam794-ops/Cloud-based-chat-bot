@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudBot - Cloud-Based ChatBot</title>
+<style>
+body{font-family:Arial;background:#f0f2f5;margin:0}
+.header{background:#1a73e8;color:white;padding:15px;text-align:center}
+#chat{max-width:600px;margin:auto;padding:15px;height:65vh;overflow-y:auto}
+.msg{padding:10px 14px;border-radius:15px;margin:8px 0;max-width:80%;white-space:pre-line}
+.user{background:#1a73e8;color:white;margin-left:auto;text-align:right}
+.bot{background:white;box-shadow:0 1px 3px #ccc}
+.input-box{max-width:600px;margin:auto;display:flex;padding:10px;background:white;position:fixed;bottom:0;left:0;right:0}
+input{flex:1;padding:12px;border:1px solid #ccc;border-radius:25px;outline:none}
+button{background:#1a73e8;color:white;border:none;padding:12px 20px;border-radius:25px;margin-left:8px;cursor:pointer}
+.chips{max-width:600px;margin:auto;padding:10px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:white;border:1px solid #1a73e8;color:#1a73e8;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:13px}
+</style>
+</head>
+<body>
+<div class="header"><h3>☁️ CloudBot - Automated Support</h3><small>Online • Replies instantly</small></div>
+<div class="chips">
+  <div class="chip" onclick="quick('hi')">👋 Hi</div>
+  <div class="chip" onclick="quick('bus timings')">🚌 Bus Timings</div>
+  <div class="chip" onclick="quick('how to host website')">☁️ Hosting</div>
+  <div class="chip" onclick="quick('fees')">💰 Fees</div>
+  <div class="chip" onclick="quick('help')">❓ Help</div>
+</div>
+<div id="chat"><div class="msg bot">Hi! 👋 I'm CloudBot. Ask me about bus timings, hosting, or fees.</div></div>
+<div class="input-box">
+  <input id="userInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter') send()">
+  <button onclick="send()">Send</button>
+</div>
+<script>
+async function send(){
+  let inp=document.getElementById("userInput");
+  let text=inp.value.trim(); if(!text) return;
+  addMsg(text,'user'); inp.value="";
+  let res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
+  let data=await res.json();
+  addMsg(data.reply,'bot');
+}
+function quick(t){document.getElementById("userInput").value=t; send();}
+function addMsg(t,cls){
+  let d=document.createElement("div"); d.className="msg "+cls; d.innerText=t;
+  document.getElementById("chat").appendChild(d);
+  document.getElementById("chat").scrollTop=99999;
+}
+</script>
+</body>
+</html>
